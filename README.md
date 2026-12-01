@@ -1,8 +1,8 @@
-# Buena Vida — website concept (private preview)
+# Buena Vida — website concept
 
-A password-protected concept redesign for Buena Vida Specialty Coffee. **Not the official store.**
+A concept redesign for Buena Vida Specialty Coffee. **Not the official store.**
 
-Every page here is encrypted (AES-256-GCM, key derived from the password with PBKDF2-SHA256, 310,000 rounds). The page text, scripts and photos are only readable after entering the password in the browser. The password itself is not stored in this repository.
+Earthy palette: deep pine green, lake blue and saddle brown on warm cream.
 
 Pages: `index.html` (home), `quiz.html` (coffee quiz), `learn.html` (Coffee 101), `sol-naciente.html` (product page).
 

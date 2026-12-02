@@ -38,6 +38,50 @@ img{max-width:100%}
   header nav{gap:16px !important;font-size:14px !important}
 }
 </style>
+<style id="bv-mobile">
+/* Mobile cleanup */
+@media (max-width:720px){
+  /* compact header: logo + Coffee Club on one row, swipeable nav below */
+  header > div[style]{padding:12px 16px !important;gap:8px 12px !important;flex-wrap:wrap !important}
+  header > div > a:first-child{font-size:26px !important}
+  header > div > a:last-child, header > div > div > a:first-child{padding:10px 16px !important;font-size:14px !important}
+  header > div > div a[aria-label^="Cart"]{width:42px !important;height:42px !important}
+  header nav{order:3;flex:1 1 100% !important;flex-wrap:nowrap !important;overflow-x:auto;gap:22px !important;font-size:15px !important;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  header nav::-webkit-scrollbar{display:none}
+  header nav a{white-space:nowrap;padding:10px 0;flex:none}
+  /* tighter page gutters and section spacing */
+  [style*="max-width: 1280px"]{padding-left:20px !important;padding-right:20px !important}
+  [style*="padding: 104px 0"],[style*="padding: 88px 0"]{padding-top:64px !important;padding-bottom:64px !important}
+  [style*="padding: 80px 0"]{padding-top:56px !important;padding-bottom:56px !important}
+  [style*="padding: 64px 32px"],[style*="padding: 80px 32px"]{padding-top:56px !important;padding-bottom:56px !important}
+  /* flavor cards: text full width, bags tucked under */
+  article.bv-lift > div:first-child{flex-wrap:wrap !important;min-height:0 !important;padding:24px 20px 0 !important}
+  article.bv-lift > div:first-child > div:first-child{flex:1 1 100% !important;padding-bottom:4px !important}
+  article.bv-lift > div:first-child h3{font-size:34px !important}
+  .bv-fam-bags{margin-left:auto}
+  /* coffee passport: 3 stamps per row so names fit */
+  [style*="grid-template-columns: repeat(4, minmax(0, 1fr))"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  [style*="transform: rotate(-2deg)"]{transform:none !important;padding:22px !important}
+  /* footer link columns fit the screen */
+  footer [style*="grid-template-columns: repeat(3"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:24px 16px !important}
+  footer a{display:inline-block;padding:5px 0}
+  /* Coffee 101 score scale: stack the three bands */
+  [style*="grid-template-columns: 60fr 20fr 20fr"]{grid-template-columns:1fr !important;gap:14px !important}
+  [style*="grid-template-columns: 60fr 20fr 20fr"] > div{padding:0 0 0 12px !important;border-left:2px solid #1F4A2C}
+  table[style*="min-width: 640px"]{min-width:520px !important;font-size:15px !important}
+  table[style*="min-width: 640px"] th, table[style*="min-width: 640px"] td{padding:14px 14px !important}
+  /* product page: shorter photo panel, prices never break */
+  [style*="height: 640px"]{height:420px !important}
+  [style*="height: 640px"] img[style*="height: 495px"]{width:220px !important;height:330px !important}
+  [style*="height: 640px"] > span{font-size:15px !important;padding:9px 15px !important}
+  fieldset label > b{white-space:nowrap}
+  /* comfortable tap targets */
+  input, select, button{font-size:16px}
+}
+@media (max-width:380px){
+  [style*="max-width: 1280px"]{padding-left:16px !important;padding-right:16px !important}
+}
+</style>
 </head>
 <body>
 <div class="bv-concept">Concept redesign — not the official Buena Vida store. Shop the real coffee at <a href="https://buenavida.coffee/">buenavida.coffee</a>.</div>

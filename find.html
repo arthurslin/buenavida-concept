@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Find Buena Vida near you: cafés pouring it, shops selling bags, and the farms where it grows.">
+<title>Find Buena Vida Near You</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%233B2A1D%22/%3E%3Ccircle cx=%2246%22 cy=%2244%22 r=%226%22 fill=%22%236FA85E%22/%3E%3Ctext x=%2226%22 y=%2246%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2236%22 fill=%22%23F2EDE1%22 text-anchor=%22middle%22%3Eb%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --brown:#3B2A1D; --brown2:#4A3624; --saddle:#8A5A3B; --deep:#6B4226;
+  --forest:#2F6B3A; --ink:#1F4A2C; --moss:#4A6644; --leaf:#6FA85E; --pale:#DCEBC8; --mint:#E3ECE4;
+  --cream:#F2EDE1; --cream2:#E6DFCD; --line:#D6CCB9; --white:#FFFFFF;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--ink)}
+.display{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-weight:800;letter-spacing:-.035em}
+.bv-concept{background:var(--forest);color:var(--cream);font:600 13px/1.4 Figtree,system-ui,sans-serif;text-align:center;padding:8px 16px}
+.bv-concept a{color:#BFE0A6;font-weight:700}
+
+header{background:var(--brown);color:var(--pale)}
+.hwrap{max-width:1280px;margin:0 auto;padding:18px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;color:var(--pale);text-decoration:none;letter-spacing:-.03em}
+.logo span{color:var(--leaf)}
+nav{display:flex;flex-wrap:wrap;gap:28px;font-size:15px;font-weight:500}
+nav a{color:var(--pale);text-decoration:none}
+nav a[aria-current]{color:var(--leaf);font-weight:700}
+.club{color:var(--cream);background:var(--forest);padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+
+.hero{background:var(--brown);color:var(--pale);padding:56px 0 64px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);margin:0 0 16px}
+.hero h1{font-size:clamp(44px,6vw,84px);line-height:.95;margin:0;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--leaf)}
+.hero p.lead{font-size:19px;line-height:1.5;max-width:620px;margin:20px 0 0;color:#C2D9A8}
+.search{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px;max-width:780px}
+.search .field{flex:1 1 320px;position:relative}
+.search input{width:100%;font:inherit;font-size:17px;padding:16px 18px 16px 50px;border-radius:999px;border:2px solid var(--line);background:var(--cream);color:var(--ink);min-height:56px}
+.search input:focus{outline:3px solid var(--leaf);outline-offset:2px}
+.search svg.mag{position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:999px;padding:16px 24px;min-height:56px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.btn-forest{background:var(--forest);color:var(--cream)}
+.btn-forest:hover{background:#285C32}
+.btn-ghost{background:transparent;color:var(--pale);border:2px solid #5C4A3A}
+.btn-ghost:hover{border-color:var(--leaf)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;font-size:15px;color:#C2D9A8}
+.stats b{color:var(--pale);font-size:17px}
+
+.filters{background:var(--cream2);border-bottom:1px solid var(--line)}
+.filters .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:16px;padding-bottom:16px}
+.flabel{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);margin-right:4px}
+.chip{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;min-height:44px;border-radius:999px;border:2px solid var(--ink);background:var(--white);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{background:var(--brown);color:var(--pale);border-color:var(--brown)}
+.chip .dot{width:12px;height:12px;border-radius:999px;border:1.5px solid currentColor}
+.sep{width:1px;height:28px;background:var(--line);margin:0 6px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer;padding:10px 4px;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--forest)}
+.new{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--forest);color:var(--cream);border-radius:999px;padding:3px 8px}
+
+.locator{max-width:1280px;margin:0 auto;padding:28px 32px 80px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.results{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 120px);overflow:auto;padding:2px 6px 2px 2px}
+.count{font-size:15px;color:var(--moss);margin:0 0 4px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.count b{color:var(--ink);font-size:17px}
+.sortnote{font-size:13px}
+.card{background:var(--white);border:2px solid transparent;border-radius:18px;padding:18px 18px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;display:block;transition:border-color .15s ease,transform .15s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(59,42,29,.12)}
+.card.on{border-color:var(--forest);box-shadow:0 14px 28px rgba(47,107,58,.18)}
+.card:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.ctop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ctype{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.ctype i{width:10px;height:10px;border-radius:999px;display:inline-block}
+.cname{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1.05;letter-spacing:-.02em;margin:6px 0 2px}
+.cwhere{font-size:15px;color:var(--moss)}
+.dist{font-weight:700;font-size:15px;white-space:nowrap;color:var(--deep)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;font-weight:600;background:var(--mint);color:#2B5442;padding:4px 10px;border-radius:999px}
+.tag.brown{background:#EEE4D6;color:var(--deep)}
+.cmeta{margin-top:12px;font-size:14px;color:var(--moss);display:flex;flex-wrap:wrap;gap:4px 14px}
+.cmeta .open{color:var(--forest);font-weight:700}
+.cmeta .closed{color:var(--deep);font-weight:700}
+.cnote{margin:10px 0 0;font-size:14px;line-height:1.45}
+.cact{display:none;margin-top:14px;gap:10px;flex-wrap:wrap}
+.card.on .cact{display:flex}
+.cact a{font-size:14px;font-weight:700;padding:10px 14px;border-radius:999px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.cact .a1{background:var(--forest);color:var(--cream)}
+.cact .a2{border:2px solid var(--ink)}
+
+.mapwrap{position:sticky;top:16px;height:calc(100vh - 32px);min-height:520px;border-radius:24px;overflow:hidden;background:var(--cream2);box-shadow:0 20px 50px rgba(59,42,29,.14)}
+#map{position:absolute;inset:0}
+.leaflet-container{font-family:Figtree,system-ui,sans-serif;background:var(--cream2)}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid var(--cream);box-shadow:0 6px 14px rgba(59,42,29,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s ease}
+.pin span{transform:rotate(45deg);font:800 14px/1 'Bricolage Grotesque',sans-serif;color:var(--cream)}
+.pin.on{transform:rotate(-45deg) scale(1.25);border-color:#BFE0A6}
+.you{width:18px;height:18px;border-radius:999px;background:#2F7FD0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,127,208,.25)}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px;font-size:14px;color:var(--ink)}
+.pop b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;display:block;margin-bottom:2px}
+.legend{position:absolute;left:14px;bottom:14px;z-index:500;background:rgba(242,237,225,.95);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;gap:14px;flex-wrap:wrap;box-shadow:0 6px 16px rgba(59,42,29,.15)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:999px;display:inline-block}
+
+.empty{background:var(--white);border-radius:18px;padding:24px;text-align:left}
+.empty h3{margin:0 0 6px;font-family:'Bricolage Grotesque',sans-serif;font-size:22px}
+.empty p{margin:0 0 14px;color:var(--moss);line-height:1.5}
+
+.cta{background:var(--saddle);color:#fff;padding:72px 0}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:center}
+.cta h2{font-size:clamp(32px,4vw,52px);line-height:.98;margin:0;max-width:640px}
+.cta p{margin:12px 0 0;font-size:18px;line-height:1.5;color:#F2EDE1;max-width:560px}
+.cta .btns{display:flex;gap:12px;flex-wrap:wrap}
+.cta .btn-light{background:var(--cream);color:var(--brown)}
+.cta .btn-out{border:2px solid var(--cream);color:var(--cream);background:transparent}
+
+footer{background:var(--brown);color:var(--pale);padding:48px 0}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;font-size:14px;color:#C2D9A8}
+footer a{color:var(--pale)}
+.disclaim{font-size:13px;color:var(--moss);margin:10px 0 0}
+
+@media (max-width:900px){
+  .locator{grid-template-columns:1fr;padding:20px 16px 64px}
+  .mapwrap{position:relative;top:0;height:380px;min-height:0;order:-1;border-radius:18px}
+  .results{max-height:none;overflow:visible;padding:0}
+  .wrap,.hwrap{padding-left:16px;padding-right:16px}
+  nav{gap:16px;font-size:14px}
+  .hero{padding:40px 0 44px}
+  .sep{display:none}
+}
+@media (prefers-reduced-motion: reduce){.card,.pin{transition:none}}
+</style>
+</head>
+<body>
+<div class="bv-concept">Concept redesign — not the official Buena Vida store. Shop the real coffee at <a href="https://buenavida.coffee/">buenavida.coffee</a>.</div>
+
+<header>
+<div class="hwrap">
+<a class="logo" href="index.html">buena vida<span>.</span></a>
+<nav aria-label="Main">
+<a href="index.html">Shop coffee</a>
+<a href="quiz.html">Coffee quiz</a>
+<a href="learn.html">Coffee 101</a>
+<a href="find.html" aria-current="page">Find us</a>
+</nav>
+<a class="club" href="index.html#club">Coffee Club</a>
+</div>
+</header>
+
+<section class="hero">
+<div class="wrap">
+<p class="eyebrow">Buena Vida locator</p>
+<h1 class="display">Find Buena Vida <em>near you.</em></h1>
+<p class="lead">Cafés pouring it, shops selling bags to take home, and the Costa Rican farms where it grows. Search a city or let us find the closest spot.</p>
+<form class="search" id="searchForm" role="search" onsubmit="return false">
+<div class="field">
+<svg class="mag" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A6644" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search by city, state or country</label>
+<input id="q" type="search" placeholder="Try “Portland”, “Madrid” or “Heredia”" autocomplete="off">
+</div>
+<button type="button" class="btn btn-forest" id="locate">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+Use my location</button>
+</form>
+<div class="stats" id="stats"></div>
+</div>
+</section>
+
+<div class="filters">
+<div class="wrap" role="group" aria-label="Filter places">
+<span class="flabel">Show</span>
+<button class="chip" data-type="all" aria-pressed="true">All places</button>
+<button class="chip" data-type="cafe" aria-pressed="false"><span class="dot" style="background:#2F6B3A"></span>Drink it · Cafés</button>
+<button class="chip" data-type="shop" aria-pressed="false"><span class="dot" style="background:#8A5A3B"></span>Buy bags · Shops</button>
+<button class="chip" data-type="farm" aria-pressed="false"><span class="dot" style="background:#4A3624"></span>Visit · Farms</button>
+<span class="sep" aria-hidden="true"></span>
+<label class="toggle"><input type="checkbox" id="groundOnly"> Sells ground coffee <span class="new">New</span></label>
+</div>
+</div>
+
+<main class="locator">
+<section aria-label="Results">
+<p class="count" aria-live="polite" id="count"></p>
+<div class="results" id="results"></div>
+<p class="disclaim">Locations shown are examples for this concept site.</p>
+</section>
+<div class="mapwrap" aria-label="Map of places that carry Buena Vida">
+<div id="map"></div>
+<div class="legend" aria-hidden="true">
+<span><i style="background:#2F6B3A"></i>Café</span>
+<span><i style="background:#8A5A3B"></i>Shop</span>
+<span><i style="background:#4A3624"></i>Farm</span>
+</div>
+</div>
+</main>
+
+<section class="cta">
+<div class="wrap">
+<div>
+<h2 class="display">Not near you yet?</h2>
+<p>We ship fresh bags to the US, Spain and Costa Rica, whole bean or ground. Or tell your favorite café to give us a call.</p>
+</div>
+<div class="btns">
+<a class="btn btn-light" href="index.html#shop">Order online</a>
+<a class="btn btn-out" href="index.html#visit">Stock Buena Vida</a>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+<span class="display" style="font-size:24px;color:#6FA85E">buena vida.</span>
+<span>Concept site · <a href="https://buenavida.coffee/">Shop the real coffee at buenavida.coffee</a></span>
+</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  // Example stockists for the concept. type: cafe | shop | farm
+  var PLACES = [
+    {id:1,name:'Brumas del Zurquí Farm',type:'farm',city:'San Isidro de Heredia',region:'Heredia',country:'Costa Rica',lat:10.0405,lng:-84.0520,carries:['whole','ground','cups'],hours:[7,16],note:'Walk the drying beds, then taste the harvest straight from the farm.',tour:true},
+    {id:2,name:'Buena Vida Café',type:'cafe',city:'San José',region:'Barrio Escalante',country:'Costa Rica',lat:9.9345,lng:-84.0640,carries:['whole','ground','cups'],hours:[7,19],note:'Our home café. Every coffee on the menu, poured by the people who roast it.'},
+    {id:3,name:'Academia Buena Vida',type:'cafe',city:'San José',region:'Los Yoses',country:'Costa Rica',lat:9.9310,lng:-84.0520,carries:['whole','cups'],hours:[8,17],note:'Barista classes plus a tasting bar. Book a cupping session.'},
+    {id:4,name:'Mercado Verde',type:'shop',city:'Escazú',region:'San José',country:'Costa Rica',lat:9.9187,lng:-84.1395,carries:['whole','ground'],hours:[8,20],note:'Grocery with the full range of 12 oz bags.'},
+    {id:5,name:'Finca Las Lajas',type:'farm',city:'Sabanilla de Alajuela',region:'Alajuela',country:'Costa Rica',lat:10.0730,lng:-84.2150,carries:['whole','cups'],hours:[8,15],note:'Partner farm. Honey-process tours in harvest season (Dec–Mar).',tour:true},
+    {id:6,name:'SJO Airport Kiosk',type:'shop',city:'Alajuela',region:'Departures, Gate 4',country:'Costa Rica',lat:9.9981,lng:-84.2041,carries:['whole','ground','cups'],hours:[5,22],note:'Last-minute bags to take home, packed for the suitcase.'},
+
+    {id:7,name:'Little Fern Coffee',type:'cafe',city:'Portland',region:'Oregon',country:'United States',lat:45.5231,lng:-122.6765,carries:['cups','whole'],hours:[7,15],note:'Sol Naciente on pour-over every day.'},
+    {id:8,name:'Hearth & Grain Market',type:'shop',city:'Seattle',region:'Washington',country:'United States',lat:47.6205,lng:-122.3210,carries:['whole','ground'],hours:[8,21],note:'Look for us in the local coffee aisle.'},
+    {id:9,name:'Golden Hour Café',type:'cafe',city:'Los Angeles',region:'California',country:'United States',lat:34.0900,lng:-118.2780,carries:['cups','whole','ground'],hours:[7,18],note:'Rotating single-farm espresso.'},
+    {id:10,name:'Riverbend Grocery',type:'shop',city:'Austin',region:'Texas',country:'United States',lat:30.2672,lng:-97.7431,carries:['whole','ground'],hours:[7,22],note:'Ground for drip and French press always in stock.'},
+    {id:11,name:'Mesa Verde Coffee Bar',type:'cafe',city:'Denver',region:'Colorado',country:'United States',lat:39.7530,lng:-104.9990,carries:['cups','whole'],hours:[6,16],note:'Cold brew made with Juanachute Honey.'},
+    {id:12,name:'Canopy Kitchen',type:'cafe',city:'Chicago',region:'Illinois',country:'United States',lat:41.9100,lng:-87.6770,carries:['cups'],hours:[8,15],note:'Brunch spot pouring Buena Vida as house drip.'},
+    {id:13,name:'Seedling Provisions',type:'shop',city:'Brooklyn',region:'New York',country:'United States',lat:40.6782,lng:-73.9442,carries:['whole','ground'],hours:[8,20],note:'Neighborhood grocer with our full flavor range.'},
+    {id:14,name:'Tidewater Coffee Co.',type:'cafe',city:'Miami',region:'Florida',country:'United States',lat:25.7900,lng:-80.1990,carries:['cups','whole','ground'],hours:[7,17],note:'Iced Sol Naciente with orange peel.'},
+
+    {id:15,name:'Café Raíz',type:'cafe',city:'Madrid',region:'Malasaña',country:'Spain',lat:40.4260,lng:-3.7040,carries:['cups','whole'],hours:[8,20],note:'Specialty bar with Costa Rican single-farm filter.'},
+    {id:16,name:'Colmado del Sol',type:'shop',city:'Barcelona',region:'Gràcia',country:'Spain',lat:41.4036,lng:2.1570,carries:['whole','ground'],hours:[9,21],note:'Bags of ground coffee for moka pots and drip.'},
+    {id:17,name:'Horta Café',type:'cafe',city:'Valencia',region:'Russafa',country:'Spain',lat:39.4610,lng:-0.3730,carries:['cups','whole','ground'],hours:[8,18],note:'Flat whites and take-home bags.'}
+  ];
+
+  var TYPE = {
+    cafe:{label:'Café', color:'#2F6B3A', letter:'C'},
+    shop:{label:'Shop', color:'#8A5A3B', letter:'S'},
+    farm:{label:'Farm visit', color:'#4A3624', letter:'F'}
+  };
+  var CARRY = {cups:'Coffee to drink', whole:'Whole bean bags', ground:'Ground bags'};
+
+  var state = {type:'all', q:'', ground:false, you:null, active:null};
+  var resultsEl = document.getElementById('results');
+  var countEl = document.getElementById('count');
+
+  // Stats line
+  var countries = {}; PLACES.forEach(function(p){countries[p.country]=1;});
+  document.getElementById('stats').innerHTML =
+    '<span><b>' + PLACES.length + '</b> places</span>' +
+    '<span><b>' + Object.keys(countries).length + '</b> countries</span>' +
+    '<span><b>' + PLACES.filter(function(p){return p.carries.indexOf('ground')>-1;}).length + '</b> sell ground coffee</span>';
+
+  // Map
+  var map = null, markers = {}, youMarker = null;
+  if (window.L) {
+    map = L.map('map', {scrollWheelZoom:false, zoomControl:true, worldCopyJump:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    map.on('focus', function(){ map.scrollWheelZoom.enable(); });
+    map.on('blur', function(){ map.scrollWheelZoom.disable(); });
+    PLACES.forEach(function(p){
+      var t = TYPE[p.type];
+      var icon = L.divIcon({className:'', html:'<div class="pin" id="pin-'+p.id+'" style="background:'+t.color+'"><span>'+t.letter+'</span></div>', iconSize:[34,34], iconAnchor:[17,41], popupAnchor:[0,-38]});
+      var m = L.marker([p.lat,p.lng], {icon:icon, title:p.name, keyboard:true}).addTo(map);
+      m.bindPopup('<div class="pop"><b>'+esc(p.name)+'</b>'+esc(p.city)+', '+esc(p.country)+'</div>');
+      m.on('click', function(){ select(p.id, false); });
+      markers[p.id] = m;
+    });
+  } else {
+    document.getElementById('map').innerHTML = '<div style="padding:24px;font-weight:600">The map could not load. The list still works.</div>';
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function km(a, b){
+    var R=6371, toR=Math.PI/180, dLat=(b.lat-a.lat)*toR, dLng=(b.lng-a.lng)*toR;
+    var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    return 2*R*Math.asin(Math.sqrt(h));
+  }
+  function fmtDist(k, country){
+    var useMi = !country || country === 'United States';
+    var v = useMi ? k*0.621371 : k;
+    var u = useMi ? 'mi' : 'km';
+    return (v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString()) + ' ' + u;
+  }
+  function openNow(p){
+    // Approximate local hour from longitude (good enough for a concept)
+    var now = new Date(); var utc = now.getUTCHours() + now.getUTCMinutes()/60;
+    var local = (utc + Math.round(p.lng/15) + 24) % 24;
+    if (p.country === 'Spain') local = (utc + 1) % 24;
+    if (p.country === 'Costa Rica') local = (utc - 6 + 24) % 24;
+    return local >= p.hours[0] && local < p.hours[1];
+  }
+  function hr(h){ var ap = h>=12?'pm':'am'; var x = h%12||12; return x+ap; }
+
+  function filtered(){
+    var q = state.q.trim().toLowerCase();
+    var list = PLACES.filter(function(p){
+      if (state.type !== 'all' && p.type !== state.type) return false;
+      if (state.ground && p.carries.indexOf('ground') < 0) return false;
+      if (q){
+        var hay = (p.name+' '+p.city+' '+p.region+' '+p.country+' '+TYPE[p.type].label).toLowerCase();
+        if (q === 'usa' || q === 'us') hay += ' usa us';
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (state.you){
+      list.forEach(function(p){ p._d = km(state.you, p); });
+      list.sort(function(a,b){ return a._d - b._d; });
+    }
+    return list;
+  }
+
+  function render(fit){
+    var list = filtered();
+    var where = state.you ? 'sorted by distance from you' : (state.q ? 'matching “'+esc(state.q)+'”' : 'in 3 countries');
+    countEl.innerHTML = '<span><b>'+list.length+'</b> '+(list.length===1?'place':'places')+' '+where+'</span>';
+    if (!list.length){
+      resultsEl.innerHTML = '<div class="empty"><h3>No Buena Vida here yet.</h3><p>Try a nearby city, clear the filters, or get fresh bags shipped to your door, whole bean or ground.</p><a class="btn btn-forest" href="index.html#shop" style="min-height:48px;padding:12px 20px">Order online</a> <button class="btn" id="clear" style="min-height:48px;padding:12px 20px;background:transparent;border:2px solid #1F4A2C;color:#1F4A2C">Clear filters</button></div>';
+      document.getElementById('clear').onclick = function(){ state.type='all'; state.q=''; state.ground=false; document.getElementById('q').value=''; document.getElementById('groundOnly').checked=false; syncChips(); render(true); };
+    } else {
+      resultsEl.innerHTML = list.map(function(p){
+        var t = TYPE[p.type], open = openNow(p);
+        var tags = p.carries.map(function(c){ return '<span class="tag'+(c==='cups'?' brown':'')+'">'+CARRY[c]+(c==='ground'?' · new':'')+'</span>'; }).join('');
+        var dir = 'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
+        return '<article class="card'+(state.active===p.id?' on':'')+'" tabindex="0" data-id="'+p.id+'" aria-label="'+esc(p.name)+', '+esc(p.city)+'">'+
+          '<div class="ctop"><div><div class="ctype" style="color:'+t.color+'"><i style="background:'+t.color+'"></i>'+t.label+'</div>'+
+          '<div class="cname">'+esc(p.name)+'</div><div class="cwhere">'+esc(p.region)+', '+esc(p.city)+' · '+esc(p.country)+'</div></div>'+
+          (state.you ? '<div class="dist">'+fmtDist(p._d, state.youCountry)+'</div>' : '')+'</div>'+
+          '<div class="tags">'+tags+'</div>'+
+          '<div class="cmeta"><span class="'+(open?'open':'closed')+'">'+(open?'Open now':'Closed now')+'</span><span>'+hr(p.hours[0])+'–'+hr(p.hours[1])+' daily</span>'+(p.tour?'<span>Tours by booking</span>':'')+'</div>'+
+          '<p class="cnote">'+esc(p.note)+'</p>'+
+          '<div class="cact"><a class="a1" href="'+dir+'" target="_blank" rel="noopener">Get directions</a>'+
+          (p.tour ? '<a class="a2" href="index.html#visit">Book a tour</a>' : '<a class="a2" href="index.html#shop">Shop online</a>')+'</div>'+
+          '</article>';
+      }).join('');
+    }
+    // markers visibility
+    if (map){
+      var ids = {}; list.forEach(function(p){ ids[p.id]=1; });
+      PLACES.forEach(function(p){
+        var m = markers[p.id];
+        if (ids[p.id]) { if (!map.hasLayer(m)) m.addTo(map); } else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+      if (fit){
+        var pts = list.map(function(p){ return [p.lat,p.lng]; });
+        if (state.you) pts = [[state.you.lat,state.you.lng]].concat(pts.slice(0,3));
+        if (pts.length === 1) map.setView(pts[0], 12);
+        else if (pts.length) map.fitBounds(pts, {padding:[48,48], maxZoom:12});
+        else map.setView([25,-60], 2);
+      }
+      highlightPin();
+    }
+  }
+
+  function highlightPin(){
+    PLACES.forEach(function(p){ var el = document.getElementById('pin-'+p.id); if (el) el.classList.toggle('on', state.active===p.id); });
+  }
+
+  function select(id, fromList){
+    state.active = id;
+    var p = PLACES.filter(function(x){return x.id===id;})[0];
+    Array.prototype.forEach.call(resultsEl.querySelectorAll('.card'), function(c){ c.classList.toggle('on', +c.dataset.id===id); });
+    highlightPin();
+    if (map && p){
+      if (fromList){ map.flyTo([p.lat,p.lng], 13, {duration:0.8}); setTimeout(function(){ markers[id].openPopup(); }, 850); }
+    }
+    if (!fromList){
+      var card = resultsEl.querySelector('.card[data-id="'+id+'"]');
+      if (card) card.scrollIntoView({block:'nearest', behavior:'smooth'});
+    }
+  }
+
+  resultsEl.addEventListener('click', function(e){
+    if (e.target.closest('a,button')) return;
+    var c = e.target.closest('.card'); if (c) select(+c.dataset.id, true);
+  });
+  resultsEl.addEventListener('keydown', function(e){
+    if ((e.key==='Enter'||e.key===' ') && e.target.classList.contains('card')){ e.preventDefault(); select(+e.target.dataset.id, true); }
+  });
+
+  function syncChips(){
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(b){ b.setAttribute('aria-pressed', b.dataset.type===state.type ? 'true':'false'); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(b){
+    b.addEventListener('click', function(){ state.type = b.dataset.type; state.active=null; syncChips(); render(true); });
+  });
+  document.getElementById('groundOnly').addEventListener('change', function(e){ state.ground = e.target.checked; state.active=null; render(true); });
+
+  var t;
+  document.getElementById('q').addEventListener('input', function(e){
+    clearTimeout(t); t = setTimeout(function(){ state.q = e.target.value; state.active=null; render(true); }, 150);
+  });
+
+  var locBtn = document.getElementById('locate');
+  locBtn.addEventListener('click', function(){
+    if (!navigator.geolocation){ countEl.textContent = 'Your browser can’t share location. Try searching a city instead.'; return; }
+    var label = locBtn.innerHTML; locBtn.disabled = true; locBtn.lastChild.textContent = ' Finding you…';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      state.you = {lat:pos.coords.latitude, lng:pos.coords.longitude};
+      // Pick km vs miles from the nearest place's country
+      var near = PLACES.slice().sort(function(a,b){ return km(state.you,a)-km(state.you,b); })[0];
+      state.youCountry = near && km(state.you, near) < 800 ? near.country : 'United States';
+      state.q = ''; document.getElementById('q').value = '';
+      if (map){
+        if (youMarker) map.removeLayer(youMarker);
+        youMarker = L.marker([state.you.lat,state.you.lng], {icon:L.divIcon({className:'',html:'<div class="you"></div>',iconSize:[18,18],iconAnchor:[9,9]}), title:'You are here'}).addTo(map).bindPopup('<div class="pop"><b>You are here</b></div>');
+      }
+      locBtn.innerHTML = label; locBtn.disabled = false;
+      render(true);
+      var first = filtered()[0]; if (first) select(first.id, false);
+    }, function(){
+      locBtn.innerHTML = label; locBtn.disabled = false;
+      countEl.textContent = 'We couldn’t get your location. Try searching a city instead.';
+    }, {timeout:10000, maximumAge:600000});
+  });
+
+  // Deep link: find.html?q=Madrid
+  try { var qp = new URLSearchParams(location.search).get('q'); if (qp){ state.q = qp; document.getElementById('q').value = qp; } } catch(e){}
+  render(true);
+})();
+</script>
+</body>
+</html>
